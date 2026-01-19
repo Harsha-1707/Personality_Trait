@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <title>TypeSense AI - AI Personality Prediction</title>
+  <meta content="Discover your MBTI personality type using TypeSense AI - powered by transformer-based deep learning" name="description">
+  <meta content="MBTI, personality test, AI, BERT, personality prediction, transformer, TypeSense" name="keywords">
+
+  <!-- Favicons -->
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='assets/img/apple-touch-icon.png')}}">
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/bootstrap/css/bootstrap.min.css')}}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/aos/aos.css')}}">
+
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --primary-light: #818cf8;
+      --secondary: #ec4899;
+      --success: #10b981;
+      --background: #0f172a;
+      --surface: #1e293b;
+      --surface-light: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--background);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .header {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 1.5rem 0;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      z-index: 1000;
+      transition: all 0.3s ease;
+    }
+
+    .header.scrolled {
+      padding: 1rem 0;
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      background: var(--gradient-1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary-light);
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 8rem 2rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
+      top: -250px;
+      right: -250px;
+      border-radius: 50%;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.1) 0%, transparent 70%);
+      bottom: -200px;
+      left: -200px;
+      border-radius: 50%;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-content {
+      text-align: center;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .hero-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 3.5rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: 1.25rem;
+      color: var(--text-muted);
+      margin-bottom: 3rem;
+      line-height: 1.6;
+    }
+
+    /* Prediction Card */
+    .prediction-card {
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 3rem;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 3rem;
+    }
+
+    .input-group {
+      margin-bottom: 2rem;
+    }
+
+    .input-label {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 180px;
+      padding: 1.25rem;
+      background: var(--background);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      color: var(--text);
+      font-size: 1rem;
+      font-family: inherit;
+      resize: vertical;
+      transition: all 0.3s ease;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+    }
+
+    .text-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .char-counter {
+      text-align: right;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      margin-top: 0.5rem;
+    }
+
+    .predict-btn {
+      width: 100%;
+      padding: 1.25rem 2rem;
+      background: var(--gradient-1);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .predict-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(99, 102, 241, 0.3);
+    }
+
+    .predict-btn:active {
+      transform: translateY(0);
+    }
+
+    .predict-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Sample Texts */
+    .sample-texts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .sample-btn {
+      padding: 0.75rem 1rem;
+      background: var(--surface-light);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .sample-btn:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    /* Results Section */
+    .results-container {
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .results-container.show {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .result-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .personality-type {
+      font-size: 4rem;
+      font-weight: 800;
+      background: var(--gradient-1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+
+    .personality-name {
+      font-size: 1.5rem;
+      color: var(--text-muted);
+    }
+
+    .mbti-dimensions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .dimension-card {
+      background: var(--background);
+      padding: 1.5rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      text-align: center;
+    }
+
+    .dimension-label {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .dimension-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary-light);
+    }
+
+    /* Loading State */
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .loading.show {
+      display: block;
+    }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      margin: 0 auto 1rem;
+      border: 4px solid rgba(99, 102, 241, 0.1);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Info Section */
+    .info-section {
+      padding: 6rem 2rem;
+      background: var(--surface);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .info-card {
+      padding: 2rem;
+      background: var(--background);
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.3s ease;
+    }
+
+    .info-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--primary);
+    }
+
+    .info-icon {
+      width: 60px;
+      height: 60px;
+      background: var(--gradient-1);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .info-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .info-text {
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hero-title {
+        font-size: 2.5rem;
+      }
+
+      .hero-subtitle {
+        font-size: 1.1rem;
+      }
+
+      .prediction-card {
+        padding: 2rem;
+      }
+
+      .personality-type {
+        font-size: 3rem;
+      }
+
+      .nav-links {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Header -->
+  <header class="header" id="header">
+    <div class="nav-container">
+      <div class="logo">TypeSense AI</div>
+      <ul class="nav-links">
+        <li><a href="#hero">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="http://127.0.0.1:5000/results">Research</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- Hero Section with Prediction -->
+  <section id="hero" class="hero">
+    <div class="container">
+      <div class="hero-content" data-aos="fade-up">
+        <h1 class="hero-title">Discover Your Personality Type</h1>
+        <p class="hero-subtitle">
+          Enter your text and let TypeSense AI analyze your personality traits using transformer embeddings
+          to predict your Myers-Briggs Type Indicator (MBTI)
+        </p>
+
+        <!-- Prediction Card -->
+        <div class="prediction-card">
+          <div class="input-group">
+            <label class="input-label">What's on your mind?</label>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+              Try clicking a sample below or write your own text (minimum 50 characters)
+            </p>
+            
+            <!-- Sample Texts -->
+            <div class="sample-texts">
+              <button class="sample-btn" onclick="useSample(0)">Introverted Thinker</button>
+              <button class="sample-btn" onclick="useSample(1)">Extroverted Feeler</button>
+              <button class="sample-btn" onclick="useSample(2)">Analytical Type</button>
+            </div>
+
+            <textarea 
+              id="userText" 
+              class="text-input" 
+              placeholder="I love spending time alone with my thoughts and ideas. Working on complex problems gives me energy, and I prefer making decisions based on logic and analysis rather than emotions..."
+              oninput="updateCharCount()"
+            ></textarea>
+            <div class="char-counter">
+              <span id="charCount">0</span> characters
+            </div>
+          </div>
+
+          <button class="predict-btn" onclick="predictPersonality()" id="predictBtn">
+            Analyze My Personality
+          </button>
+
+          <!-- Loading State -->
+          <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="color: var(--text-muted);">Analyzing your personality...</p>
+          </div>
+
+          <!-- Results -->
+          <div class="results-container" id="results">
+            <div class="result-header">
+              <div class="personality-type" id="personalityType">INTJ</div>
+              <div class="personality-name" id="personalityName">The Architect</div>
+            </div>
+
+            <div class="mbti-dimensions" id="dimensions">
+              <!-- Dimensions will be populated here -->
+            </div>
+
+            <div style="text-align: center; margin-top: 2rem;">
+              <a href="http://127.0.0.1:5000/tweet_pred" style="color: var(--primary-light); text-decoration: none; font-weight: 600;">
+                View Detailed Dashboard →
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Info Section -->
+  <section id="about" class="info-section">
+    <div class="info-grid" data-aos="fade-up">
+      <div class="info-card">
+        <div class="info-icon">🧠</div>
+        <h3 class="info-title">Transformer-Powered AI</h3>
+        <p class="info-text">
+          TypeSense AI uses advanced transformer embeddings and deep sequence modeling to understand 
+          the nuances of your writing style and personality traits with state-of-the-art accuracy.
+        </p>
+      </div>
+
+      <div class="info-card">
+        <div class="info-icon">🎯</div>
+        <h3 class="info-title">16 Personality Types</h3>
+        <p class="info-text">
+          Predicts your MBTI type based on four dimensions: Introversion/Extroversion, 
+          Sensing/Intuition, Thinking/Feeling, and Judging/Perceiving.
+        </p>
+      </div>
+
+      <div class="info-card">
+        <div class="info-icon">⚡</div>
+        <h3 class="info-title">Instant Analysis</h3>
+        <p class="info-text">
+          Get your personality prediction in seconds. Our model has been trained on 
+          thousands of text samples to provide accurate personality insights.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Vendor JS Files -->
+  <script src="{{ url_for('static', filename='assets/vendor/aos/aos.js')}}"></script>
+
+  <script>
+    // Sample texts
+    const samples = [
+      "I love spending time alone with my thoughts and working on complex problems. I prefer making decisions based on logic and data rather than emotions. I enjoy planning things in advance and like to have a clear structure to my day. Reading books and learning new concepts gives me energy.",
+      "I get energized from being around people and love meeting new friends! I trust my gut feelings when making decisions and I'm more interested in how things affect people emotionally. I prefer to keep my options open and be spontaneous rather than following strict plans. Life is about experiences!",
+      "I enjoy analyzing systems and finding logical solutions to problems. I prefer objective data over subjective opinions. I like to understand how things work at a fundamental level and I'm very detail-oriented. I need time alone to recharge my mental batteries."
+    ];
+
+    // Use sample text
+    function useSample(index) {
+      document.getElementById('userText').value = samples[index];
+      updateCharCount();
+    }
+
+    // Update character count
+    function updateCharCount() {
+      const text = document.getElementById('userText').value;
+      document.getElementById('charCount').innerText = text.length;
+    }
+
+    // MBTI type descriptions
+    const mbtiDescriptions = {
+      'INTJ': 'The Architect',
+      'INTP': 'The Logician',
+      'ENTJ': 'The Commander',
+      'ENTP': 'The Debater',
+      'INFJ': 'The Advocate',
+      'INFP': 'The Mediator',
+      'ENFJ': 'The Protagonist',
+      'ENFP': 'The Campaigner',
+      'ISTJ': 'The Logistician',
+      'ISFJ': 'The Defender',
+      'ESTJ': 'The Executive',
+      'ESFJ': 'The Consul',
+      'ISTP': 'The Virtuoso',
+      'ISFP': 'The Adventurer',
+      'ESTP': 'The Entrepreneur',
+      'ESFP': 'The Entertainer'
+    };
+
+    // Predict personality
+    async function predictPersonality() {
+      const text = document.getElementById('userText').value.trim();
+      
+      if (text.length < 50) {
+        alert('Please enter at least 50 characters for better prediction accuracy.');
+        return;
+      }
+
+      // Show loading
+      document.getElementById('loading').classList.add('show');
+      document.getElementById('results').classList.remove('show');
+      document.getElementById('predictBtn').disabled = true;
+
+      try {
+        const response = await fetch('http://127.0.0.1:5000/predict', {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ data: text })
+        });
+
+        const data = await response.json();
+        
+        // Display results
+        displayResults(data.type);
+      } catch (error) {
+        console.error('Error:', error);
+        alert('An error occurred. Please try again.');
+      } finally {
+        // Hide loading
+        document.getElementById('loading').classList.remove('show');
+        document.getElementById('predictBtn').disabled = false;
+      }
+    }
+
+    // Display results
+    function displayResults(type) {
+      document.getElementById('personalityType').innerText = type;
+      document.getElementById('personalityName').innerText = mbtiDescriptions[type] || 'Personality Type';
+      
+      // Parse MBTI dimensions
+      const dimensions = [
+        { label: 'Energy', value: type[0], desc: type[0] === 'E' ? 'Extroversion' : 'Introversion' },
+        { label: 'Information', value: type[1], desc: type[1] === 'S' ? 'Sensing' : 'Intuition' },
+        { label: 'Decisions', value: type[2], desc: type[2] === 'T' ? 'Thinking' : 'Feeling' },
+        { label: 'Lifestyle', value: type[3], desc: type[3] === 'J' ? 'Judging' : 'Perceiving' }
+      ];
+
+      const dimensionsHtml = dimensions.map(d => `
+        <div class="dimension-card">
+          <div class="dimension-label">${d.label}</div>
+          <div class="dimension-value">${d.desc}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('dimensions').innerHTML = dimensionsHtml;
+      document.getElementById('results').classList.add('show');
+
+      // Scroll to results
+      document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // Initialize AOS
+    AOS.init({
+      duration: 800,
+      once: true,
+      offset: 100
+    });
+
+    // Header scroll effect
+    window.addEventListener('scroll', () => {
+      const header = document.getElementById('header');
+      if (window.scrollY > 50) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+    });
+  </script>
+
+</body>
+
+</html>

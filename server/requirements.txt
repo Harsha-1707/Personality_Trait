@@ -1,0 +1,9 @@
+scipy
+Flask
+tensorflow
+Flask_Cors
+pandas
+numpy
+python-dotenv
+transformers
+tweepy

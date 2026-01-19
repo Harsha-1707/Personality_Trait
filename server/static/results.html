@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social-BERTerfly: Research Results</title>
+    <link rel="stylesheet" href="results.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="main-title">Social-BERTerfly 🦋</h1>
+            <p class="subtitle">BERT-based Personality Type Prediction from Social Media Text</p>
+            <div class="meta-info">
+                <span class="badge">NLP</span>
+                <span class="badge">Deep Learning</span>
+                <span class="badge">MBTI Classification</span>
+            </div>
+        </header>
+
+        <!-- Abstract -->
+        <section class="section abstract">
+            <h2>Abstract</h2>
+            <p>
+                This research presents <strong>Social-BERTerfly</strong>, a deep learning system that predicts Myers-Briggs Type Indicator (MBTI) 
+                personality types from social media text using BERT (Bidirectional Encoder Representations from Transformers). 
+                The model achieves <strong>79% validation accuracy</strong> on 16-class personality classification, significantly 
+                outperforming traditional LSTM baselines by <strong>62.1 percentage points</strong>.
+            </p>
+        </section>
+
+        <!-- Model Architecture -->
+        <section class="section architecture">
+            <h2>Model Architecture</h2>
+            <div class="arch-container">
+                <div class="arch-diagram">
+                    <div class="layer input-layer">
+                        <div class="layer-name">Input Layer</div>
+                        <div class="layer-detail">Tokenized Text (max_length=1500)</div>
+                    </div>
+                    <div class="arrow">↓</div>
+                    <div class="layer bert-layer">
+                        <div class="layer-name">BERT-base-uncased</div>
+                        <div class="layer-detail">12 Transformer Layers</div>
+                        <div class="layer-detail">768 Hidden Units</div>
+                        <div class="layer-detail">109,482,240 Parameters</div>
+                    </div>
+                    <div class="arrow">↓</div>
+                    <div class="layer pooling-layer">
+                        <div class="layer-name">Pooling Layer</div>
+                        <div class="layer-detail">[CLS] Token Extraction</div>
+                    </div>
+                    <div class="arrow">↓</div>
+                    <div class="layer output-layer">
+                        <div class="layer-name">Dense Layer (Softmax)</div>
+                        <div class="layer-detail">16 Personality Classes</div>
+                        <div class="layer-detail">12,304 Parameters</div>
+                    </div>
+                </div>
+                <div class="arch-specs">
+                    <h3>Technical Specifications</h3>
+                    <table class="specs-table">
+                        <tr>
+                            <td class="spec-label">Total Parameters</td>
+                            <td class="spec-value">109,494,544</td>
+                        </tr>
+                        <tr>
+                            <td class="spec-label">Trainable Parameters</td>
+                            <td class="spec-value">109,494,544</td>
+                        </tr>
+                        <tr>
+                            <td class="spec-label">Max Sequence Length</td>
+                            <td class="spec-value">1500 tokens</td>
+                        </tr>
+                        <tr>
+                            <td class="spec-label">Output Classes</td>
+                            <td class="spec-value">16 (MBTI Types)</td>
+                        </tr>
+                        <tr>
+                            <td class="spec-label">Optimizer</td>
+                            <td class="spec-value">Adam (lr=1e-5)</td>
+                        </tr>
+                        <tr>
+                            <td class="spec-label">Loss Function</td>
+                            <td class="spec-value">Categorical Crossentropy</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dataset -->
+        <section class="section dataset">
+            <h2>Dataset</h2>
+            <div class="dataset-grid">
+                <div class="dataset-card">
+                    <div class="dataset-icon">📊</div>
+                    <div class="dataset-number">8,600+</div>
+                    <div class="dataset-label">Total Samples</div>
+                </div>
+                <div class="dataset-card">
+                    <div class="dataset-icon">✍️</div>
+                    <div class="dataset-number">50</div>
+                    <div class="dataset-label">Posts per User</div>
+                </div>
+                <div class="dataset-card">
+                    <div class="dataset-icon">🎯</div>
+                    <div class="dataset-number">16</div>
+                    <div class="dataset-label">Personality Types</div>
+                </div>
+                <div class="dataset-card">
+                    <div class="dataset-icon">📝</div>
+                    <div class="dataset-number">430,000+</div>
+                    <div class="dataset-label">Total Posts</div>
+                </div>
+            </div>
+            <p class="dataset-description">
+                The Myers-Briggs Personality Type Dataset from Kaggle contains posts from users with labeled MBTI types.
+                Each sample includes the user's 4-letter MBTI code and their last 50 social media posts.
+            </p>
+        </section>
+
+        <!-- Performance Results -->
+        <section class="section results">
+            <h2>Performance Results</h2>
+            
+            <div class="results-grid">
+                <div class="metric-card highlight">
+                    <div class="metric-value">85%</div>
+                    <div class="metric-label">Training Accuracy</div>
+                    <div class="metric-bar">
+                        <div class="metric-fill" style="width: 85%;"></div>
+                    </div>
+                </div>
+                <div class="metric-card highlight">
+                    <div class="metric-value">79%</div>
+                    <div class="metric-label">Validation Accuracy</div>
+                    <div class="metric-bar">
+                        <div class="metric-fill" style="width: 79%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="comparison-section">
+                <h3>Model Comparison</h3>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Model</th>
+                            <th>Training Accuracy</th>
+                            <th>Validation Accuracy</th>
+                            <th>Improvement</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="baseline-row">
+                            <td><strong>LSTM Baseline</strong></td>
+                            <td>18.96%</td>
+                            <td>16.9%</td>
+                            <td>-</td>
+                        </tr>
+                        <tr class="model-row">
+                            <td><strong>BERT-base-uncased</strong></td>
+                            <td>85.00%</td>
+                            <td>79.0%</td>
+                            <td class="improvement">+62.1%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="accuracyChart"></canvas>
+            </div>
+        </section>
+
+        <!-- MBTI Types Overview -->
+        <section class="section mbti-overview">
+            <h2>MBTI Personality Types (16 Classes)</h2>
+            <div class="mbti-grid">
+                <div class="mbti-card analysts">
+                    <div class="mbti-category">Analysts</div>
+                    <div class="mbti-types">
+                        <span class="mbti-type">INTJ</span>
+                        <span class="mbti-type">INTP</span>
+                        <span class="mbti-type">ENTJ</span>
+                        <span class="mbti-type">ENTP</span>
+                    </div>
+                </div>
+                <div class="mbti-card diplomats">
+                    <div class="mbti-category">Diplomats</div>
+                    <div class="mbti-types">
+                        <span class="mbti-type">INFJ</span>
+                        <span class="mbti-type">INFP</span>
+                        <span class="mbti-type">ENFJ</span>
+                        <span class="mbti-type">ENFP</span>
+                    </div>
+                </div>
+                <div class="mbti-card sentinels">
+                    <div class="mbti-category">Sentinels</div>
+                    <div class="mbti-types">
+                        <span class="mbti-type">ISTJ</span>
+                        <span class="mbti-type">ISFJ</span>
+                        <span class="mbti-type">ESTJ</span>
+                        <span class="mbti-type">ESFJ</span>
+                    </div>
+                </div>
+                <div class="mbti-card explorers">
+                    <div class="mbti-category">Explorers</div>
+                    <div class="mbti-types">
+                        <span class="mbti-type">ISTP</span>
+                        <span class="mbti-type">ISFP</span>
+                        <span class="mbti-type">ESTP</span>
+                        <span class="mbti-type">ESFP</span>
+                    </div>
+                </div>
+            </div>
+            <div class="dimensions-grid">
+                <div class="dimension-card">
+                    <strong>I/E</strong> <span>Introversion vs Extroversion</span>
+                </div>
+                <div class="dimension-card">
+                    <strong>N/S</strong> <span>Intuition vs Sensing</span>
+                </div>
+                <div class="dimension-card">
+                    <strong>T/F</strong> <span>Thinking vs Feeling</span>
+                </div>
+                <div class="dimension-card">
+                    <strong>J/P</strong> <span>Judging vs Perceiving</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Key Findings -->
+        <section class="section findings">
+            <h2>Key Findings</h2>
+            <div class="findings-grid">
+                <div class="finding-card">
+                    <div class="finding-number">1</div>
+                    <div class="finding-content">
+                        <h3>Superior Performance</h3>
+                        <p>BERT-based model achieves 79% validation accuracy, vastly outperforming LSTM baseline (16.9%) on 16-class personality classification.</p>
+                    </div>
+                </div>
+                <div class="finding-card">
+                    <div class="finding-number">2</div>
+                    <div class="finding-content">
+                        <h3>Contextual Understanding</h3>
+                        <p>Bidirectional transformer architecture captures nuanced linguistic patterns indicative of personality traits better than sequential models.</p>
+                    </div>
+                </div>
+                <div class="finding-card">
+                    <div class="finding-number">3</div>
+                    <div class="finding-content">
+                        <h3>Transfer Learning Effectiveness</h3>
+                        <p>Pre-trained BERT embeddings provide strong feature representations for personality prediction with minimal fine-tuning.</p>
+                    </div>
+                </div>
+                <div class="finding-card">
+                    <div class="finding-number">4</div>
+                    <div class="finding-content">
+                        <h3>Real-world Application</h3>
+                        <p>Model successfully predicts personality from Twitter posts, enabling social media-based personality analysis at scale.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Methodology -->
+        <section class="section methodology">
+            <h2>Methodology</h2>
+            <div class="method-steps">
+                <div class="method-step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Data Preprocessing</h3>
+                        <p>Text cleaning, special character removal, stopword filtering, lowercase conversion, and URL removal</p>
+                    </div>
+                </div>
+                <div class="method-step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Tokenization</h3>
+                        <p>BERT WordPiece tokenization with max sequence length of 1500 tokens</p>
+                    </div>
+                </div>
+                <div class="method-step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Model Training</h3>
+                        <p>Fine-tuning BERT-base-uncased with categorical crossentropy loss and Adam optimizer (lr=1e-5)</p>
+                    </div>
+                </div>
+                <div class="method-step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3>Evaluation</h3>
+                        <p>Train/validation split evaluation with accuracy metrics on 16-class classification</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p><strong>Social-BERTerfly</strong> - BERT-based MBTI Personality Prediction System</p>
+            <p class="footer-note">Research implementation using TensorFlow, Keras, and Hugging Face Transformers</p>
+        </footer>
+    </div>
+
+    <script>
+        // Chart.js visualization for accuracy comparison
+        const ctx = document.getElementById('accuracyChart').getContext('2d');
+        const accuracyChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Training Accuracy', 'Validation Accuracy'],
+                datasets: [{
+                    label: 'LSTM Baseline',
+                    data: [18.96, 16.9],
+                    backgroundColor: 'rgba(220, 53, 69, 0.7)',
+                    borderColor: 'rgba(220, 53, 69, 1)',
+                    borderWidth: 2
+                }, {
+                    label: 'BERT-base-uncased',
+                    data: [85.0, 79.0],
+                    backgroundColor: 'rgba(40, 167, 69, 0.7)',
+                    borderColor: 'rgba(40, 167, 69, 1)',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    },
+                    title: {
+                        display: true,
+                        text: 'Model Performance Comparison',
+                        font: {
+                            size: 16,
+                            weight: 'bold'
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
